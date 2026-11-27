@@ -4,7 +4,7 @@ Jay (sales manager) opens his tracker in the morning to see what needs action, a
 
 ## Where things live
 
-- **Data store:** Supabase setter-data project (`suoblmuvrmyfmuvlhqce`), tables prefixed `mgr_` (proposed in `supabase/001_mgr_alerts.sql`, not created yet).
+- **Data store:** Supabase setter-data project (`suoblmuvrmyfmuvlhqce`), tables `mgr_alerts` and `mgr_runs` (created Nov 27, 2026 from `supabase/001_mgr_alerts.sql`).
 - **What Jay sees:** Google Sheet "Jay's Daily Action Tracker v2" (`12Mrk7uZfH8R-Wr6mWzgCZfONoHcFB9Xbq7wr3hp8Vj0`). The original template `1cL--PDFUMHs1NcX7bivmul1t4eknUAJjbc5iH38sRPw` stays untouched. Gold headers are Jay's columns; nothing automated writes to them.
 - **A Vercel site** like the 2M tracker may replace the Sheet later. Keep alert logic independent of the Sheet.
 
