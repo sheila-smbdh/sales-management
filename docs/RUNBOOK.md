@@ -1,6 +1,6 @@
 # Runbook: Monday and Wednesday alert run
 
-Runs every Monday and Wednesday at **8:43am ET** (`CRON_TZ=America/New_York 43 8 * * 1,3`), after the closer scorecards go out at 7:14am ET. Started by the scheduled task "Jay alerts – Monday/Wednesday run", from `main` of `sheila-smbdh/sales-management`. Today it runs one alert, `closer_pace` (`docs/alerts/closer-pace.md`); later alerts add steps here.
+Runs every Monday and Wednesday at **7:00am ET** (`CRON_TZ=America/New_York 0 7 * * 1,3`), after the closer scorecards, which start at 6:20am ET (Sheila, Nov 27, 2026) and have saved their snapshot 15 to 25 minutes later. Started by the scheduled task "Jay alerts – Monday/Wednesday run", from `main` of `sheila-smbdh/sales-management`. Today it runs one alert, `closer_pace` (`docs/alerts/closer-pace.md`); later alerts add steps here.
 
 **What it may write** (only with the standing approval in Sheila's rules; see `docs/standing-approval.md`):
 - Supabase setter-data: inserts and updates in `public.mgr_alerts`, inserts in `public.mgr_runs`. Inline curl, one request per command. Never a delete, never another table, never DDL.
@@ -15,7 +15,8 @@ Set `S` to a scratch directory and `TODAY` to today's date in ET (`YYYY-MM-DD`).
 
 1. **Code.** Clone or fetch `sheila-smbdh/sales-management` (this repo) and `sheila-smbdh/closer-scorecard` (public). The scorecard clone needs commit history for the "not sent" check: `git -C closer-scorecard fetch --depth=200 origin main`.
 2. **Today's scorecard.** Look for `closer-scorecard/data/scorecard-$TODAY.json` on `main`.
-   - Not there: insert one `mgr_runs` row (`alert_type` `closer_pace`, `ok` false, `notes` "no scorecard snapshot for <date> by 8:43am ET"), DM Sheila the same line, and stop. Don't touch `mgr_alerts` or the Sheet.
+   - Not there yet: fetch again every 5 minutes (`git -C closer-scorecard fetch --depth=200 origin main`, then check `origin/main`) until 8:30am ET. The scorecard run sometimes finishes late (Nov 25, 2026: 8:26am ET).
+   - Still not there at 8:30am ET: insert one `mgr_runs` row (`alert_type` `closer_pace`, `ok` false, `notes` "no scorecard snapshot for <date> by 8:30am ET"), DM Sheila the same line, and stop. Don't touch `mgr_alerts` or the Sheet.
    - Today is the 1st (the monthly edition, no Monday or Wednesday snapshot): record a skipped run and stop.
 3. **Read the Sheet.** Closers!A4:Q1000 (formatted values) into `$S/closers.json`.
 4. **Read Supabase.** All `mgr_alerts` rows into `$S/alerts.json`:
