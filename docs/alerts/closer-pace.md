@@ -22,6 +22,7 @@ A closer's cash collected month to date is **at or below 20% of their goal to da
 | Above 20%, open row | Cleared: Status Resolved, Resolved by "Cleared on its own", Date resolved = card date, Still a problem? = "Cleared <date>: at X% of goal to date" |
 | First card of a new month, row still open from last month | Cleared: "month ended" (the new month starts at zero against a new goal) |
 | Closer no longer on the scorecard (left the company) | Cleared: "no longer on the scorecard" |
+| Jay marked it Resolved or False alarm, and the closer is still at or below 20% on the next card | New row (Sheila, Nov 27, 2026). Jay's row stays closed with his notes; the new one asks him to look again |
 
 Jay's own Status (In progress, Resolved, False alarm) is never overwritten. A cleared row only changes Status when it is still Open or In progress.
 
