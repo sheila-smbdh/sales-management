@@ -1,4 +1,4 @@
--- Proposed tables for Jay's management tracker, in the setter-data project (suoblmuvrmyfmuvlhqce).
+-- Tables for Jay's management tracker, in the setter-data project (suoblmuvrmyfmuvlhqce).
 -- Created by Sheila in the Supabase SQL editor, Nov 27, 2026.
 
 -- One row per problem (docs/alerts/*.md). Columns mirror the Closers/Setters tabs of
