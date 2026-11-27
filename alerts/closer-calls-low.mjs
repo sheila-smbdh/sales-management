@@ -1,130 +1,157 @@
-// Closer short on calls (docs/alerts/closer-calls-low.md).
+// Closer short on live calls (docs/alerts/closer-calls-low.md).
 //
 // Usage:
-//   node alerts/closer-calls-low.mjs <brief-date YYYY-MM-DD> <card-file> [--open <open-alerts.json>] [--source-url <slack permalink>]
+//   node alerts/closer-calls-low.mjs <run-date YYYY-MM-DD> <eod-days.json> <roster.json> [--open <open-alerts.json>]
 //
-// <card-file> holds the "CALLS PER CLOSER" card from that day's Daily Sales Brief thread in
-// #sales-leadership (posted by Augustus from zain-smbdh/growth-pacing). It can be the card's image URL
-// (https://growth-pacing.vercel.app/api/chart/card?t=weekly&p=...), the reply text containing it, or
-// the already-decoded JSON { weeks, rows: [[name, [5 counts], ramping], ...] }. Reading the card itself
-// means every number matches what the brief showed (growth-pacing lib/brief/cro/model.ts builds it).
+// eod-days.json: rows of eod.closer_day_final (call-reviewer Supabase project rcpzrxuhzacakrlglxuv),
+//   at least { day, closer, showed }, covering the 5 Sunday-to-Saturday weeks before the run date's week
+//   and the run date's week so far. "showed" is the day's live calls.
+// roster.json: the 2M tracker's /api/read/roster response (or its data.people array). Decides who is an active
+//   closer; ramping closers and setters are left out.
+// --open: mgr_alerts rows of this alert type that are still Open or In progress.
 //
-// --open is the list of mgr_alerts rows of this alert type that are still Open or In progress.
-//
+// Only days before the run date count (the run is in the morning; today isn't finished).
 // Prints a plan, and changes nothing anywhere:
 //   { run, inserts: [rows to add], updates: [{ id, set: {columns to change} }] }
 
 import fs from 'node:fs';
 
 export const ALERT_TYPE = 'closer_calls_low';
-export const ALERT_LABEL = 'Short on calls (under 15 a week)';
+export const ALERT_LABEL = 'Short on live calls (under 10 a week)';
 export const PRIORITY = 'Medium';
-// growth-pacing's WEEK_CALLS_MIN: the card colors a finished week red under this (lib/brief/cro/model.ts).
-export const WEEK_CALLS_MIN = 15;
-// Red in at least this many of the last four finished weeks (Sheila, Nov 27, 2026: matches the brief's
-// "under 15 in three of the last four weeks").
+// Sheila, Nov 27, 2026: under 10 live calls in a week is a red week.
+export const WEEK_LIVE_MIN = 10;
+// Red in at least this many of the last four finished weeks.
 export const CHRONIC_WEEKS = 3;
-// "This week" only counts from Thursday's brief on: earlier, the week's calendar isn't filled yet
-// (Sheila, Nov 27, 2026). 0 = Sunday.
-const THIS_WEEK_FROM_WEEKDAY = 4;
+// The current week is pro-rated (Sheila, Nov 27, 2026): behind when live calls so far are under
+// 2 per workday (Mon-Fri) already finished this week.
+export const PER_WORKDAY = WEEK_LIVE_MIN / 5;
 const OPEN = ['Open', 'In progress'];
+// EOD full names that don't follow "first name + last initial" on the tracker roster.
+const ALIASES = { 'Jordan Zadrozny': 'Jay Z' };
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 const pos = args.filter((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
-const [briefDate, cardPath] = pos;
-if (!/^\d{4}-\d{2}-\d{2}$/.test(briefDate ?? '') || !cardPath) {
-  console.error('usage: node alerts/closer-calls-low.mjs <brief-date YYYY-MM-DD> <card-file> [--open <open.json>] [--source-url <url>]');
+const [runDate, eodPath, rosterPath] = pos;
+if (!/^\d{4}-\d{2}-\d{2}$/.test(runDate ?? '') || !eodPath || !rosterPath) {
+  console.error('usage: node alerts/closer-calls-low.mjs <run-date> <eod-days.json> <roster.json> [--open <open.json>]');
   process.exit(1);
 }
-const openRows = opt('--open') ? JSON.parse(fs.readFileSync(opt('--open'), 'utf8')) : [];
-const sourceUrl = opt('--source-url');
+const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+const eod = read(eodPath);
+const rosterRaw = read(rosterPath);
+const roster = (Array.isArray(rosterRaw) ? rosterRaw : rosterRaw.data?.people ?? rosterRaw.people ?? []).filter((r) => r.role === 'closer');
+const openRows = opt('--open') ? read(opt('--open')) : [];
 
-export function decodeCard(text) {
-  const t = text.trim();
-  if (t.startsWith('{')) return JSON.parse(t);
-  const m = t.match(/[?&]t=weekly&p=([A-Za-z0-9_-]+)/) ?? t.match(/[?&]p=([A-Za-z0-9_-]+)/);
-  if (!m) throw new Error('no CALLS PER CLOSER card (t=weekly&p=...) found');
-  return JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8'));
+const DAY = 86400_000;
+const ms = (d) => Date.parse(`${d}T00:00:00Z`);
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+const label = (d, o = { month: 'short', day: 'numeric' }) => new Date(ms(d) + 12 * 3600_000).toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
+const run = ms(runDate);
+const thisSun = run - new Date(run).getUTCDay() * DAY;
+const weeks = [4, 3, 2, 1].map((k) => iso(thisSun - k * 7 * DAY)); // last four finished weeks, oldest first
+const thisWeek = iso(thisSun);
+// Workdays (Mon-Fri) of this week that finished before the run date
+let workdays = 0;
+for (let t = thisSun; t < run; t += DAY) { const wd = new Date(t).getUTCDay(); if (wd >= 1 && wd <= 5) workdays++; }
+const bar = workdays * PER_WORKDAY;
+const lastDay = iso(run - DAY);
+
+// EOD name -> roster entry
+const rosterFor = (full) => {
+  if (ALIASES[full]) return roster.find((r) => r.name === ALIASES[full]);
+  const [first, ...rest] = full.trim().split(/\s+/);
+  const lastInitial = rest.at(-1)?.[0]?.toUpperCase();
+  return roster.find((r) => {
+    const [rf, ri] = r.name.trim().split(/\s+/);
+    return rf.toLowerCase() === first.toLowerCase() && (!ri || ri[0].toUpperCase() === lastInitial);
+  });
+};
+
+// live calls per closer: [4 finished weeks..., this week so far]
+const live = new Map();
+for (const r of eod) {
+  const day = String(r.day).slice(0, 10);
+  if (day >= runDate) continue;
+  const who = rosterFor(r.closer);
+  if (!who) continue;
+  const i = day >= thisWeek ? 4 : weeks.findIndex((w, j) => day >= w && day < (weeks[j + 1] ?? thisWeek));
+  if (i < 0) continue;
+  const row = live.get(who.rep_id) ?? { who, counts: [0, 0, 0, 0, 0] };
+  row.counts[i] += Number(r.showed ?? 0);
+  live.set(who.rep_id, row);
 }
-
-const card = decodeCard(fs.readFileSync(cardPath, 'utf8'));
-if (!Array.isArray(card.weeks) || card.weeks.length !== 5 || !Array.isArray(card.rows)) throw new Error('unexpected card shape');
-
-const day = new Date(`${briefDate}T12:00:00Z`);
-const weekday = day.getUTCDay();
-const readThisWeek = weekday >= THIS_WEEK_FROM_WEEKDAY;
-const dayLabel = day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
-const whoKey = (name) => name.replace(/\s+/g, '');
-const past = card.weeks.slice(0, 4);
+for (const who of roster) if (who.status === 'active' && !live.has(who.rep_id)) live.set(who.rep_id, { who, counts: [0, 0, 0, 0, 0] });
 
 const plan = {
-  run: { alert_type: ALERT_TYPE, brief_date: briefDate, weeks: card.weeks, reads_this_week: readThisWeek },
+  run: { alert_type: ALERT_TYPE, run_date: runDate, weeks: [...weeks, thisWeek], workdays_this_week: workdays, this_week_bar: bar, data_through: lastDay },
   inserts: [], updates: [],
 };
 
-const detailFor = (name, c, why) => {
+const throughLabel = label(lastDay, { weekday: 'short', month: 'short', day: 'numeric' });
+const detailFor = (c, why) => {
   const parts = [];
-  if (why.chronic) parts.push(`Under ${WEEK_CALLS_MIN} calls in ${why.redCount} of the last 4 weeks (${past.map((w, i) => `${w}: ${c[i]}`).join(', ')}).`);
-  if (why.recent) parts.push(`Under ${WEEK_CALLS_MIN} last week (${c[3]}, week of ${past[3]}) and ${c[4]} on the calendar this week.`);
-  else parts.push(`This week so far: ${c[4]} on the calendar.`);
-  return `${parts.join(' ')} We want ${WEEK_CALLS_MIN} to 25 a week. From the Daily Sales Brief, ${dayLabel}.`;
+  if (why.chronic) parts.push(`Under ${WEEK_LIVE_MIN} live calls in ${why.redCount} of the last 4 weeks (${weeks.map((w, i) => `week of ${label(w)}: ${c[i]}`).join(', ')}).`);
+  if (why.recent) parts.push(`${why.chronic ? 'Also u' : 'U'}nder ${WEEK_LIVE_MIN} last week (${c[3]}, week of ${label(weeks[3])}) and behind this week: ${c[4]} live calls through ${throughLabel}, where ${WEEK_LIVE_MIN} a week needs ${bar} by now.`);
+  else parts.push(`This week so far: ${c[4]} live calls through ${throughLabel}.`);
+  return `${parts.join(' ')} Live calls from the EOD report.`;
 };
 const actionFor = (name) => `Check ${name}'s call volume this week. If it's also low:\n`
   + `1. Calendar priority may be too low: adjust ${name}'s calendar priority.\n`
   + `2. Availability slots may be too few: open up more slots for ${name} this week.`;
 const metricsFor = (c, why) => ({
-  weeks: card.weeks, counts: c, red_weeks: why.redCount, chronic: why.chronic, recent: why.recent, brief_date: briefDate,
+  weeks: [...weeks, thisWeek], live_calls: c, red_weeks: why.redCount, chronic: why.chronic, recent: why.recent,
+  this_week_bar: bar, data_through: lastDay,
 });
 
-const rows = new Map(card.rows.map(([name, counts, ramp]) => [whoKey(name), { name, counts, ramp: Boolean(ramp) }]));
 const openFor = new Map(openRows.filter((r) => r.alert_type === ALERT_TYPE && OPEN.includes(r.status)).map((r) => [r.who_key, r]));
-
 const clear = (row, why, metrics) => plan.updates.push({ id: row.id, set: {
-  status: 'Resolved', still_a_problem: `Cleared ${briefDate}: ${why}`, date_resolved: briefDate, resolved_by: 'Cleared on its own',
+  status: 'Resolved', still_a_problem: `Cleared ${runDate}: ${why}`, date_resolved: runDate, resolved_by: 'Cleared on its own',
   ...(metrics ? { metrics } : {}),
 } });
 
+const active = new Map([...live].filter(([, v]) => v.who.status === 'active'));
 for (const [key, row] of openFor) {
-  const r = rows.get(key);
-  if (!r) { clear(row, 'no longer on the Calls per Closer card'); openFor.delete(key); }
-  else if (r.ramp) { clear(row, 'marked ramping'); openFor.delete(key); }
+  if (active.has(key)) continue;
+  const st = roster.find((r) => r.rep_id === key)?.status;
+  clear(row, st === 'ramping' ? 'marked ramping' : 'no longer an active closer');
+  openFor.delete(key);
 }
 
 plan.run.held = [];
-for (const [key, { name, counts: c, ramp }] of rows) {
-  if (ramp) continue;
-  const red = c.slice(0, 4).map((v) => v < WEEK_CALLS_MIN);
+for (const [key, { who, counts: c }] of active) {
+  const red = c.slice(0, 4).map((v) => v < WEEK_LIVE_MIN);
   const redCount = red.filter(Boolean).length;
   const chronic = redCount >= CHRONIC_WEEKS;
   const lastRed = red[3];
-  const recent = lastRed && readThisWeek && c[4] < WEEK_CALLS_MIN;
+  const recent = lastRed && workdays > 0 && c[4] < bar;
   const why = { redCount, chronic, recent };
   const row = openFor.get(key);
   if (chronic || recent) {
     if (row) {
       plan.updates.push({ id: row.id, set: {
-        last_seen: briefDate, detail: detailFor(name, c, why), still_a_problem: `Yes, ${briefDate}`, metrics: metricsFor(c, why),
+        last_seen: runDate, detail: detailFor(c, why), still_a_problem: `Yes, ${runDate}`, metrics: metricsFor(c, why),
       } });
     } else {
       plan.inserts.push({
-        id: `${ALERT_TYPE}:${key}:${briefDate}`,
-        alert_type: ALERT_TYPE, alert_label: ALERT_LABEL, role: 'Closer', who: name, who_key: key,
-        period: null, first_seen: briefDate, last_seen: briefDate,
-        detail: detailFor(name, c, why), suggested_action: actionFor(name), priority: PRIORITY,
-        source: `Daily Sales Brief, ${dayLabel}`, source_url: sourceUrl ?? null,
-        still_a_problem: `Yes, ${briefDate}`, status: 'Open', metrics: metricsFor(c, why),
+        id: `${ALERT_TYPE}:${key}:${runDate}`,
+        alert_type: ALERT_TYPE, alert_label: ALERT_LABEL, role: 'Closer', who: who.name, who_key: key,
+        period: null, first_seen: runDate, last_seen: runDate,
+        detail: detailFor(c, why), suggested_action: actionFor(who.name), priority: PRIORITY,
+        source: 'EOD report (call reviewer, eod.closer_day_final)', source_url: null,
+        still_a_problem: `Yes, ${runDate}`, status: 'Open', metrics: metricsFor(c, why),
       });
     }
   } else if (row) {
-    // Monday to Wednesday, a closer who was red last week can't be judged on this week yet: leave the row as is.
-    if (lastRed && !readThisWeek) { plan.run.held.push(name); continue; }
+    // Monday: no workday of this week has finished, so a closer red last week can't be judged yet.
+    if (lastRed && workdays === 0) { plan.run.held.push(who.name); continue; }
     const reason = lastRed
-      ? `${c[4]} calls on the calendar this week`
-      : `${c[3]} calls last week, under ${WEEK_CALLS_MIN} in ${redCount} of the last 4`;
+      ? `on track this week, ${c[4]} live calls through ${throughLabel}`
+      : `${c[3]} live calls last week, under ${WEEK_LIVE_MIN} in ${redCount} of the last 4`;
     clear(row, reason, metricsFor(c, why));
   }
 }
 plan.run.flagged = plan.inserts.length + plan.updates.filter((u) => u.set.last_seen).length;
-plan.run.closers_checked = [...rows.values()].filter((r) => !r.ramp).length;
+plan.run.closers_checked = active.size;
 console.log(JSON.stringify(plan, null, 2));
