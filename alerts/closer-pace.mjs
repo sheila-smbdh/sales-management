@@ -39,6 +39,7 @@ const repo = path.resolve(opt('--scorecard-repo') ?? path.join(path.dirname(snap
 const openRows = opt('--open') ? JSON.parse(fs.readFileSync(opt('--open'), 'utf8')) : [];
 
 const { closerMetrics, withTeam, cardEdition } = await import(pathToFileURL(path.join(repo, 'src/metrics.mjs')).href);
+const { monthWeeks, daysIn } = await import(pathToFileURL(path.join(repo, 'src/targets.mjs')).href);
 
 const data = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
 const edition = EDITIONS.find((e) => data.editions?.[e]);
@@ -107,6 +108,15 @@ for (const [key, row] of openFor) {
     status: 'Resolved', still_a_problem: `Cleared ${cardDate}: no longer on the scorecard`, date_resolved: cardDate, resolved_by: 'Cleared on its own',
   } });
   openFor.delete(key);
+}
+
+// Week 1 is skipped (Sheila, Nov 27, 2026): a card whose window ends inside the month's first
+// scorecard week flags everyone who hasn't collected yet. Month-end and roster clears above still run.
+const [yy, mm] = month.split('-').map(Number);
+const week1End = monthWeeks(yy, mm - 1, daysIn(month))[0].end;
+if (Number(ed.through_key.slice(3)) <= week1End) {
+  plan.run.skipped = `card ends ${ed.through_key}, inside week 1 (through day ${week1End})`;
+  byCloser.clear();
 }
 
 for (const [key, m] of byCloser) {

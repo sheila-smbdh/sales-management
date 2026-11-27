@@ -11,7 +11,7 @@ A closer's cash collected month to date is **at or below 20% of their goal to da
 - **Goal to date** is the scorecard's: the closer's month goal from `data/targets/<YYYY-MM>.json` in `sheila-smbdh/closer-scorecard`, spread across the month by that file's weekly split. It is not the 2M tracker's targets or curve. Only the actual cash comes from the 2M tracker (read API).
 - The check runs the scorecard's own pace code (`src/metrics.mjs`) on the snapshot the scorecard run commits (`data/scorecard-<YYYY-MM-DD>.json`), so the numbers always match the card the closer saw. That includes Monday cards that stop at the last finished week.
 - **It fires even when the cards didn't go out.** The run still calculates them and commits a snapshot with "not sent" in the commit message. The alert says so in the detail.
-- The 1st-of-month (monthly) edition doesn't trigger it.
+- The 1st-of-month (monthly) edition doesn't trigger it, and neither does a card that ends in week 1 (see below).
 
 ## One row per problem
 
@@ -38,19 +38,21 @@ Jay's own Status (In progress, Resolved, False alarm) is never overwritten. A cl
 
 Each check in step 3 is planned as its own alert. When those exist, this suggested action will point to the ones already firing for the same closer.
 
+## Week 1 is skipped
+
+A card whose window ends inside the month's first scorecard week doesn't open alerts (Sheila, Nov 27, 2026). Early in the month nearly everyone is at $0. On Nov 9, 10 closers were at 0% of a small goal to date. Clearing last month's open alerts still happens on that card.
+
 ## Dry run, November 2026
 
 The November cards run in order, each run carrying forward the alerts the previous one left open:
 
 | Card | New | Still open | Cleared |
 |---|---|---|---|
-| Mon Nov 9 (through Sat Nov 7) | Adam, VeJohn, Nick, Omar, Solomon, Daniel, Oliver, Tyler, Yobani, Quinn (all at 0%) | – | – |
-| Mon Nov 16 | – | Adam 0%, Nick 0%, Omar 10%, Oliver 0%, Yobani 0%, Quinn 0% | VeJohn 23%, Solomon 24%, Tyler 113%, Daniel (left) |
-| Wed Nov 18 | Solomon 19% | Adam 18%, Nick 0%, Oliver 0%, Yobani 0%, Quinn 0% | Omar 33% |
-| Mon Nov 23 | – | Adam 14%, Nick 12%, Oliver 0%, Quinn 0% | Solomon 30%, Yobani 77% |
-| Wed Nov 25 (not sent) | – | Adam 12%, Nick 10%, Oliver 0% | Quinn 48% |
-
-**Open question:** the first card of the month (week 1) flags everyone who hasn't collected yet. Nov 9 flagged 10 closers at 0%. Should week 1 be skipped?
+| Mon Nov 9 (through Sat Nov 7) | skipped: week 1 | – | – |
+| Mon Nov 16 | Adam 0%, Nick 0%, Omar 10%, Oliver 0%, Yobani 0%, Quinn 0% | – | – |
+| Wed Nov 18 | Solomon 19% | Adam, Nick, Oliver, Yobani, Quinn | Omar (33%) |
+| Mon Nov 23 | – | Adam, Nick, Oliver, Quinn | Solomon (30%), Yobani (77%) |
+| Wed Nov 25 (not sent) | – | Adam 12%, Nick 10%, Oliver 0% | Quinn (48%) |
 
 ## Sources
 
