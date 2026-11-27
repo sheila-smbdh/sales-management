@@ -21,4 +21,4 @@ Jay (sales manager) opens his tracker in the morning to see what needs action, a
 
 | Type | Doc | Status |
 |---|---|---|
-| `closer_pace` | `docs/alerts/closer-pace.md` | November backfilled into `mgr_alerts` and the Closers tab (Nov 27). Monday/Wednesday run drafted in `docs/RUNBOOK.md`; waiting on the standing approval (`docs/standing-approval.md`) and the scheduled task |
+| `closer_pace` | `docs/alerts/closer-pace.md` | Live from Mon Nov 30, 2026: scheduled task "Jay alerts – Monday/Wednesday run" (`trig_011SSNEa9X8pcWKywAT6mU4x`), Mon and Wed 7:00am ET, following `docs/RUNBOOK.md`. November backfilled Nov 27. |
