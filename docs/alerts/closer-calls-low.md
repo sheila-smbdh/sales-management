@@ -5,7 +5,7 @@
 
 ## Where the numbers come from
 
-- **Live calls:** the EOD report's `eod.closer_day_final` table in the call-reviewer Supabase project (`rcpzrxuhzacakrlglxuv`), column `showed`, one row per closer per day. Counted from Close by code, with the closer's EOD answers and reviewer corrections applied. Read only, through the Management API.
+- **Live calls:** the EOD report's `eod.closer_day_final` table in the call-reviewer Supabase project (`rcpzrxuhzacakrlglxuv`), column `showed`, one row per closer per day. Counted from Close by code, with the closer's EOD answers and reviewer corrections applied. Read only, through the Management API. The Sheet's **Source** column links to this table in the Supabase table editor (https://supabase.com/dashboard/project/rcpzrxuhzacakrlglxuv/editor/171492?schema=eod), labeled "EOD data (Supabase eod.closer_day_final)" (Sheila, Nov 28, 2026).
 - **Who is checked:** active closers on the 2M tracker roster (`/api/read/roster`, `role` closer, `status` active). Ramping closers (Oliver, Tyler), setters who also take calls (Quinn, Yobani) and anyone not on the roster (David Martin) are left out.
 - Names: the EOD's full name is matched to the roster by first name and last initial (`Adam Larkins` → `Adam L`); `Jordan Zadrozny` → `Jay Z` is an alias in the script. The who key is the roster's `rep_id` (`adam-l`, `jay-z`).
 - Weeks run Sunday to Saturday, like the Daily Sales Brief. Only days before the run date count.

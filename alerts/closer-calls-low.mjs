@@ -27,6 +27,8 @@ export const CHRONIC_WEEKS = 3;
 // 2 per workday (Mon-Fri) already finished this week.
 export const PER_WORKDAY = WEEK_LIVE_MIN / 5;
 const OPEN = ['Open', 'In progress'];
+// The Sheet's Source column links here: the EOD table in the call-reviewer project's table editor.
+export const EOD_TABLE_URL = 'https://supabase.com/dashboard/project/rcpzrxuhzacakrlglxuv/editor/171492?schema=eod';
 // EOD full names that don't follow "first name + last initial" on the tracker roster.
 const ALIASES = { 'Jordan Zadrozny': 'Jay Z' };
 
@@ -140,7 +142,7 @@ for (const [key, { who, counts: c }] of active) {
         alert_type: ALERT_TYPE, alert_label: ALERT_LABEL, role: 'Closer', who: who.name, who_key: key,
         period: null, first_seen: runDate, last_seen: runDate,
         detail: detailFor(c, why), suggested_action: actionFor(who.name), priority: PRIORITY,
-        source: 'EOD report (call reviewer, eod.closer_day_final)', source_url: null,
+        source: 'EOD data (Supabase eod.closer_day_final)', source_url: EOD_TABLE_URL,
         still_a_problem: `Yes, ${runDate}`, status: 'Open', metrics: metricsFor(c, why),
       });
     }
