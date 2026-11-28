@@ -33,10 +33,10 @@ Either of these, for an active closer:
 
 ## What Jay sees
 
-**Detail**, for example:
-> Under 10 last week (3, week of Nov 15) and behind this week: 4 live calls through Thu, Nov 26, where 10 a week needs 8 by now. Live calls from the EOD report.
+**Detail** (wording: Sheila, Nov 28, 2026), for example:
+> Under 10 live calls taken last week (only took 3 live calls, week of Nov 15) and behind this week: 4 live calls through Thu, Nov 26, where 10 a week needs 8 by now.
 
-> Under 10 live calls in 3 of the last 4 weeks (week of Oct 25: 4, week of Nov 1: 8, week of Nov 8: 15, week of Nov 15: 9). This week so far: 9 live calls through Thu, Nov 26. Live calls from the EOD report.
+> Under 10 live calls taken in 3 of the last 4 weeks (week of Oct 25: 4, week of Nov 1: 8, week of Nov 8: 15, week of Nov 15: 9). This week so far: 9 live calls through Thu, Nov 26.
 
 **Suggested action** (Sheila's wording):
 > Check Omar's call volume this week. If it's also low:

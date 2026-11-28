@@ -92,10 +92,11 @@ const plan = {
 const throughLabel = label(lastDay, { weekday: 'short', month: 'short', day: 'numeric' });
 const detailFor = (c, why) => {
   const parts = [];
-  if (why.chronic) parts.push(`Under ${WEEK_LIVE_MIN} live calls in ${why.redCount} of the last 4 weeks (${weeks.map((w, i) => `week of ${label(w)}: ${c[i]}`).join(', ')}).`);
-  if (why.recent) parts.push(`${why.chronic ? 'Also u' : 'U'}nder ${WEEK_LIVE_MIN} last week (${c[3]}, week of ${label(weeks[3])}) and behind this week: ${c[4]} live calls through ${throughLabel}, where ${WEEK_LIVE_MIN} a week needs ${bar} by now.`);
-  else parts.push(`This week so far: ${c[4]} live calls through ${throughLabel}.`);
-  return `${parts.join(' ')} Live calls from the EOD report.`;
+  // Wording: Sheila, Nov 28, 2026
+  if (why.chronic) parts.push(`Under ${WEEK_LIVE_MIN} live calls taken in ${why.redCount} of the last 4 weeks (${weeks.map((w, i) => `week of ${label(w)}: ${c[i]}`).join(', ')}).`);
+  if (why.recent) parts.push(`${why.chronic ? 'Also u' : 'U'}nder ${WEEK_LIVE_MIN} live calls taken last week (only took ${c[3]} live call${c[3] === 1 ? '' : 's'}, week of ${label(weeks[3])}) and behind this week: ${c[4]} live call${c[4] === 1 ? '' : 's'} through ${throughLabel}, where ${WEEK_LIVE_MIN} a week needs ${bar} by now.`);
+  else parts.push(`This week so far: ${c[4]} live call${c[4] === 1 ? '' : 's'} through ${throughLabel}.`);
+  return parts.join(' ');
 };
 const actionFor = (name) => `Check ${name}'s call volume this week. If it's also low:\n`
   + `1. Calendar priority may be too low: adjust ${name}'s calendar priority.\n`
