@@ -22,4 +22,4 @@ Jay (sales manager) opens his tracker in the morning to see what needs action, a
 | Type | Doc | Status |
 |---|---|---|
 | `closer_pace` | `docs/alerts/closer-pace.md` | Live from Mon Nov 30, 2026: scheduled task "Jay alerts – Monday/Wednesday run" (`trig_011SSNEa9X8pcWKywAT6mU4x`), Mon and Wed 7:00am ET, following `docs/RUNBOOK.md`. November backfilled Nov 27. |
-| `closer_calls_low` | `docs/alerts/closer-calls-low.md` | Built and dry-run Nov 27, 2026. Not live: needs a weekday run, a standing approval and Sheila's backfill approval. |
+| `closer_calls_low` | `docs/alerts/closer-calls-low.md` | November backfilled Nov 30, 2026 (Supabase + Closers rows 11-16, label in Lists!A11, Closers F dropdown widened to Lists!A2:A11). Not live yet: needs a weekday run, a standing approval and connectors. |
