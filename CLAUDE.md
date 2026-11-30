@@ -22,4 +22,4 @@ Jay (sales manager) opens his tracker in the morning to see what needs action, a
 | Type | Doc | Status |
 |---|---|---|
 | `closer_pace` | `docs/alerts/closer-pace.md` | Live from Mon Nov 30, 2026: scheduled task "Jay alerts – Monday/Wednesday run" (`trig_011SSNEa9X8pcWKywAT6mU4x`), Mon and Wed 7:00am ET, following `docs/RUNBOOK.md`. November backfilled Nov 27. |
-| `closer_calls_low` | `docs/alerts/closer-calls-low.md` | November backfilled Nov 30, 2026 (Supabase + Closers rows 11-16, label in Lists!A11, Closers F dropdown widened to Lists!A2:A11). Weekday run drafted in `docs/RUNBOOK-daily.md` (8:15am ET); not live until Sheila pastes the standing approval and the scheduled task exists with connectors. |
+| `closer_calls_low` | `docs/alerts/closer-calls-low.md` | November backfilled Nov 30, 2026 (Supabase + Closers rows 11-16, label in Lists!A11, Closers F dropdown widened to Lists!A2:A11). Scheduled task "Jay alerts – weekday run" (`trig_01PQsQncQz6o1gtt7ADgxfET`), weekdays 8:15am ET, following `docs/RUNBOOK-daily.md`; first run Tue Dec 1, 2026. Needs Sheila's standing approval pasted and Supabase, Composio, Slack and GitHub connectors added on the task. |
