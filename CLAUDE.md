@@ -14,7 +14,7 @@ Jay (sales manager) opens his tracker in the morning to see what needs action, a
 - Each alert defines when it clears on its own. A run never overwrites What Jay did or Outcome / notes, and changes Status only as above.
 - Rows never move on the Sheet (they're matched by the hidden ID in column A); new alerts go below the last row.
 - Reuse the source repo's own code for numbers people have already seen (e.g. the closer scorecard's `src/metrics.mjs`), so the alert matches what was sent.
-- Scripts only compute; they never call Supabase or the Sheet (Sheila's rule). The run sends what they print, one request per command, following `docs/RUNBOOK.md`.
+- Scripts only compute; they never call Supabase or the Sheet (Sheila's rule). The run sends what they print, one request per command, following `docs/RUNBOOK.md` (Mon/Wed) or `docs/RUNBOOK-daily.md` (weekdays).
 - Alert scripts only print a plan of changes. Writing to Supabase or the Sheet is a separate step and needs Sheila's approval (see her global rules) until a standing approval covers it.
 
 ## Alerts
@@ -22,4 +22,4 @@ Jay (sales manager) opens his tracker in the morning to see what needs action, a
 | Type | Doc | Status |
 |---|---|---|
 | `closer_pace` | `docs/alerts/closer-pace.md` | Live from Mon Nov 30, 2026: scheduled task "Jay alerts – Monday/Wednesday run" (`trig_011SSNEa9X8pcWKywAT6mU4x`), Mon and Wed 7:00am ET, following `docs/RUNBOOK.md`. November backfilled Nov 27. |
-| `closer_calls_low` | `docs/alerts/closer-calls-low.md` | November backfilled Nov 30, 2026 (Supabase + Closers rows 11-16, label in Lists!A11, Closers F dropdown widened to Lists!A2:A11). Not live yet: needs a weekday run, a standing approval and connectors. |
+| `closer_calls_low` | `docs/alerts/closer-calls-low.md` | November backfilled Nov 30, 2026 (Supabase + Closers rows 11-16, label in Lists!A11, Closers F dropdown widened to Lists!A2:A11). Weekday run drafted in `docs/RUNBOOK-daily.md` (8:15am ET); not live until Sheila pastes the standing approval and the scheduled task exists with connectors. |
