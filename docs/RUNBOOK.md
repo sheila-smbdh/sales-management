@@ -5,7 +5,7 @@ Runs every Monday and Wednesday at **7:00am ET** (`CRON_TZ=America/New_York 0 7 
 **What it may write** (only with the standing approval in Sheila's rules; see `docs/standing-approval.md`):
 - Supabase setter-data: inserts and updates in `public.mgr_alerts`, inserts in `public.mgr_runs`. Inline curl, one request per command. Never a delete, never another table, never DDL.
 - Google Sheet `12Mrk7uZfH8R-Wr6mWzgCZfONoHcFB9Xbq7wr3hp8Vj0` (Jay's Daily Action Tracker v2), tab **Closers**, rows 4 and below, through Composio's Google Sheets connection: the ranges `alerts/sheet.mjs sheet-rows` prints, nothing else.
-- Slack: one DM to Sheila (`U0BM6J8KM32`) with the run summary.
+- Slack: one DM to Sheila (`U0BM6J8KM32`) with the run summary. **From Augustus** (Sheila, Dec 8, 2026): Zain's Slack bot (`U0AQJDPAY4X`) sends it in Augustus's DM with Sheila (`D0BR6QP5WKF`), so she gets a notification, through the Slack Web API as `docs/AUGUSTUS.md` says (check with `auth.test` first, then `chat.postMessage`). Every "DM Sheila" below means this DM. If Augustus fails, send it from Sheila's own account with the Slack connector as before (to `U0BM6J8KM32`) and add one line saying posting as Augustus failed and why.
 
 Everything else is read only. Never write to the closer scorecard repo, the 2M tracker, Close, Calendly, or any other tab or sheet. Never send anything to Jay or the closers.
 
