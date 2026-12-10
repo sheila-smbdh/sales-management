@@ -1,0 +1,1 @@
+{"query":"select coalesce(json_agg(t order by t.id), '[]'::json) as rows from lab.mgr_alerts t"}

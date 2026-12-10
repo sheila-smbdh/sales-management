@@ -1,5 +1,7 @@
 # Handoff: Jay's alert system, next alerts
 
+> **Dec 10, 2026 (Sheila):** `mgr_alerts` and `mgr_runs` moved from setter-data to SMB Lab (`lab.mgr_alerts`, `lab.mgr_runs` in call-reviewer). Where this file says setter-data, read lab; the runbooks and `CLAUDE.md` are current.
+
 **From:** Claude Code cloud session with Sheila, Nov 27, 2026 (built the system and the first alert)
 **To:** a fresh Claude Code cloud session with Sheila
 **Mission:** keep building Jay's sales-management alerts one at a time with Sheila, on the system already in place.

@@ -4,7 +4,7 @@ Jay (sales manager) opens his tracker in the morning to see what needs action, a
 
 ## Where things live
 
-- **Data store:** Supabase setter-data project (`suoblmuvrmyfmuvlhqce`), tables `mgr_alerts` and `mgr_runs` (created Nov 27, 2026 from `supabase/001_mgr_alerts.sql`).
+- **Data store:** SMB Lab, `lab.mgr_alerts` and `lab.mgr_runs` in the call-reviewer Supabase project (`rcpzrxuhzacakrlglxuv`), from Dec 11, 2026 (Sheila, Dec 10, 2026). Reads go through the Management API read-only endpoint (`alerts/q_alerts.json`); writes are `.sql` files from `alerts/lab_sql.py` sent with the SMB Lab connector's `smb_lab_sql`, one call per file. Until Dec 10, 2026 the tables lived in setter-data (`suoblmuvrmyfmuvlhqce`, created Nov 27, 2026 from `supabase/001_mgr_alerts.sql`); never write there again.
 - **What Jay sees:** Google Sheet "Jay's Daily Action Tracker v2" (`12Mrk7uZfH8R-Wr6mWzgCZfONoHcFB9Xbq7wr3hp8Vj0`). The original template `1cL--PDFUMHs1NcX7bivmul1t4eknUAJjbc5iH38sRPw` stays untouched. Gold headers are Jay's columns. Automation reads them back into Supabase (`alerts/sheet.mjs jay-changes`) and only writes them on a brand-new row, or to set Status to Resolved when a run cleared an alert that still shows Open or In progress.
 - **A Vercel site** like the 2M tracker may replace the Sheet later. Keep alert logic independent of the Sheet.
 
